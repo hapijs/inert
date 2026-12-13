@@ -308,7 +308,7 @@ describe('security', () => {
     it('allows encoded slashes in other params of directory handler', async () => {
 
         const server = await provisionServer();
-        server.route({ method: 'GET', path: '/pkg/{name}/{path*}', handler: { directory: { path: './directory-protected', index: ['deep/secret.txt'] } } });
+        server.route({ method: 'GET', path: '/pkg/{name}/{path*}', handler: { directory: { path: './directory-protected', index: ['deep/secret.txt'], redirectToSlash: false } } });
 
         const res1 = await server.inject('/pkg/@scope%2Fname/deep/secret.txt');
         expect(res1.statusCode).to.equal(200);
