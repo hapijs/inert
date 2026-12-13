@@ -170,6 +170,20 @@ describe('directory', () => {
             expect(res.payload).to.contain('href="/base/file.js"');
         });
 
+        it('returns a listing when the directory path is absolute', async () => {
+
+            const server = await provisionServer();
+            server.route({ method: 'GET', path: '/absolute/{path*}', handler: { directory: { path: Path.resolve(__dirname, 'directory'), index: false, listing: true } } });
+
+            const res1 = await server.inject('/absolute/');
+            expect(res1.statusCode).to.equal(200);
+            expect(res1.payload).to.contain('href="/absolute/index.js"');
+
+            const res2 = await server.inject('/absolute/subdir/');
+            expect(res2.statusCode).to.equal(200);
+            expect(res2.payload).to.contain('href="/absolute/subdir/');
+        });
+
         it('does not contain any double / when viewing sub path listing', async () => {
 
             const server = await provisionServer();
