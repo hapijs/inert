@@ -208,7 +208,8 @@ describe('directory', () => {
                 handler: {
                     directory: {
                         path: './',
-                        listing: true
+                        listing: true,
+                        redirectToSlash: false
                     }
                 }
             });
@@ -507,6 +508,16 @@ describe('directory', () => {
             const res = await server.inject('/redirect/directory/subdir');
             expect(res.statusCode).to.equal(302);
             expect(res.headers.location).to.equal('/redirect/directory/subdir/');
+        });
+
+        it('redirects the top level path with / appended if asking for a directory', async () => {
+
+            const server = await provisionServer();
+            server.route({ method: 'GET', path: '/redirect/{path*}', handler: { directory: { path: './', index: true, listing: true } } });
+
+            const res = await server.inject('/redirect');
+            expect(res.statusCode).to.equal(302);
+            expect(res.headers.location).to.equal('/redirect/');
         });
 
         it('does not redirect to the same path with / appended redirectToSlash disabled', async () => {
